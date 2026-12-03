@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-image"></div>
+<div class="bg-dim"></div>
+<canvas id="drawCanvas" class="draw-canvas"></canvas>
+<div id="snapPreview" class="snap-preview"></div>
+
+<div class="app">
+  <div class="window" id="calcWindow" data-mode="standard">
+
+    <!-- Title bar -->
+    <div class="titlebar" id="titlebar">
+      <button id="menuBtn" class="win-btn menu-btn" title="Calculator type" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      <div class="win-title" id="winTitle">Standard</div>
+      <div class="win-controls">
+        <button id="winMin" class="win-btn" title="Minimize">&#8212;</button>
+        <button id="winMax" class="win-btn" title="Maximize">&#9633;</button>
+        <button id="winClose" class="win-btn close" title="Close">&#10005;</button>
+      </div>
+    </div>
+
+    <!-- Calculator -->
+    <div class="calculator">
+      <div class="calc-inner">
+        <div class="display">
+          <div id="history" class="history"></div>
+          <div id="current" class="current">0</div>
+          <div id="info" class="info" hidden></div>
+        </div>
+        <div id="modeExtras" class="mode-extras"></div>
+        <div class="keypads">
+        <div class="pad pad-left" id="padLeft"></div>
+        <div class="pad buttons">
+          <button class="btn func" data-action="clear">AC</button>
+          <button class="btn func" data-action="delete">⌫</button>
+          <button class="btn func" data-action="percent">%</button>
+          <button class="btn op" data-action="operator" data-value="/">÷</button>
+
+          <button class="btn num" data-action="number" data-value="7">7</button>
+          <button class="btn num" data-action="number" data-value="8">8</button>
+          <button class="btn num" data-action="number" data-value="9">9</button>
+          <button class="btn op" data-action="operator" data-value="*">×</button>
+
+          <button class="btn num" data-action="number" data-value="4">4</button>
+          <button class="btn num" data-action="number" data-value="5">5</button>
+          <button class="btn num" data-action="number" data-value="6">6</button>
+          <button class="btn op" data-action="operator" data-value="-">−</button>
+
+          <button class="btn num" data-action="number" data-value="1">1</button>
+          <button class="btn num" data-action="number" data-value="2">2</button>
+          <button class="btn num" data-action="number" data-value="3">3</button>
+          <button class="btn op" data-action="operator" data-value="+">+</button>
+
+          <button class="btn num zero" data-action="number" data-value="0">0</button>
+          <button class="btn num" data-action="decimal">.</button>
+          <button class="btn equal" data-action="equals">=</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pull-out menu -->
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-label">Calculator</div>
+      <button class="drawer-item active" data-mode="standard"><span class="glyph">÷</span>Standard</button>
+      <button class="drawer-item" data-mode="scientific"><span class="glyph">π</span>Scientific</button>
+      <button class="drawer-item" data-mode="calculus"><span class="glyph">∫</span>Calculus</button>
+    </aside>
+
+    <!-- Resize handles -->
+    <div class="rh n" data-dir="n"></div>
+    <div class="rh s" data-dir="s"></div>
+    <div class="rh e" data-dir="e"></div>
+    <div class="rh w" data-dir="w"></div>
+    <div class="rh ne" data-dir="ne"></div>
+    <div class="rh nw" data-dir="nw"></div>
+    <div class="rh se" data-dir="se"></div>
+    <div class="rh sw" data-dir="sw"></div>
+  </div>
+</div>
+
+<!-- Taskbar chip (shows when the window is minimized / closed) -->
+<div id="taskbar" class="taskbar">
+  <button id="taskChip" class="task-chip"><span class="win-icon"><span></span><span></span><span></span><span></span></span>Calculator</button>
+</div>
+
+<button id="drawToggle" class="settings-toggle draw-toggle" data-tip="Draw">✎</button>
+<button id="settingsToggle" class="settings-toggle" data-tip="Customize">⚙</button>
+
+<!-- First-time guide bubbles for the two round buttons -->
+<div class="guide-tip g-draw" id="guideDraw">✎ Draw on the screen</div>
+<div class="guide-tip g-set" id="guideSet">⚙ Colours, background &amp; help</div>
+
+<div id="drawToolbar" class="draw-toolbar">
+  <button id="penTool" class="tool active">Pen</button>
+  <button id="eraserTool" class="tool">Eraser</button>
+  <input type="color" id="penColor" value="#f59e0b" title="Pen colour">
+  <label class="size-label">
+    <input type="range" id="penSize" min="1" max="40" value="5">
+    <span id="penSizeValue">5px</span>
+  </label>
+  <button id="undoDraw" class="tool">Undo</button>
+  <button id="clearDraw" class="tool">Clear</button>
+  <button id="saveDraw" class="tool save">Save PNG</button>
+</div>
+
+<aside id="settingsPanel" class="settings-panel">
+  <h2>Customize</h2>
+
+  <div class="section-title">Buttons</div>
+  <label>Numbers <input type="color" id="colorNum"></label>
+  <label>Operators <input type="color" id="colorOp"></label>
+  <label>AC / ⌫ / % <input type="color" id="colorFunc"></label>
+  <label>Equals <input type="color" id="colorEqual"></label>
+  <label>Button text <input type="color" id="colorText"></label>
+
+  <div class="section-title">Calculator</div>
+  <label>Body <input type="color" id="colorBody"></label>
+  <label>Display <input type="color" id="colorDisplay"></label>
+
+  <div class="section-title">Background</div>
+  <label>Colour <input type="color" id="colorBg"></label>
+  <label class="col">Image <input type="file" id="bgFile" accept="image/*"></label>
+  <label class="col">
+    <span>Image darkness: <b id="dimValue">50%</b></span>
+    <input type="range" id="dimRange" min="0" max="90" value="50">
+  </label>
+
+  <div class="section-title">Keyboard shortcuts</div>
+  <div class="keys">
+    <div><kbd>0–9</kbd><span>Numbers</span></div>
+    <div><kbd>+</kbd><span>Add</span></div>
+    <div><kbd>-</kbd><span>Subtract</span></div>
+    <div><kbd>*</kbd><span>Multiply (×)</span></div>
+    <div><kbd>/</kbd><span>Divide (÷)</span></div>
+    <div><kbd>Enter</kbd><span>Equals</span></div>
+    <div><kbd>Backspace</kbd><span>Delete a digit</span></div>
+    <div><kbd>Esc</kbd><span>AC (clear all)</span></div>
+    <div><kbd>%</kbd><span>Percent</span></div>
+    <div><kbd>Ctrl+Z</kbd><span>Undo drawing</span></div>
+  </div>
+
+  <div class="section-title">Window</div>
+  <div class="keys">
+    <div><kbd>Drag title bar</kbd><span>Move</span></div>
+    <div><kbd>Drag to edge</kbd><span>Half screen</span></div>
+    <div><kbd>Drag to corner</kbd><span>Quarter screen</span></div>
+    <div><kbd>Drag to top</kbd><span>Full screen</span></div>
+    <div><kbd>Double-click</kbd><span>Maximize / restore</span></div>
+    <div><kbd>Drag edges</kbd><span>Resize</span></div>
+  </div>
+
+  <div class="panel-actions">
+    <button id="removeImage" class="small">Remove image</button>
+    <button id="resetAll" class="small danger">Reset all</button>
+  </div>
+</aside>
+
+<script src="engine.js"></script>
+<script src="script.js"></script>
+<script src="modes.js"></script>
+</body>
+</html>
