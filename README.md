@@ -1,1 +1,1 @@
-# calcora_studio
+# calcora-studio
