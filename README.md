@@ -1,8 +1,8 @@
-# Calcora Studio
+# Calcoral Studio
 
 A customizable calculator that runs in the browser, built with plain HTML, CSS and JavaScript. It has three modes: Standard, Scientific and Calculus.
 
-**[Live demo](https://adeypersonal-jpg.github.io/calcora_studio/)**
+**[Live demo](https://adeypersonal-jpg.github.io/calcoral_studio/)**
 
 ## Main look
 
